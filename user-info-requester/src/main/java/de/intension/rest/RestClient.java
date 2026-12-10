@@ -1,12 +1,13 @@
 package de.intension.rest;
 
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
 import org.jboss.logging.Logger;
+import org.keycloak.http.simple.SimpleHttp;
+import org.keycloak.http.simple.SimpleHttpResponse;
+import org.keycloak.models.KeycloakSession;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
 public class RestClient
 {
@@ -18,59 +19,28 @@ public class RestClient
 
     /**
      * Performs a HTTP-GET request with the given bearer token.
+     * <p>
+     * Uses Keycloak's HTTP client, so the configured truststore and client keystore
+     * (spi-connections-http-client--default--client-keystore) are applied, e.g. for mutual TLS.
+     *
+     * @return the response body or {@code null} if the server responded with an error status
      */
-    public static String get(URL url, String accessToken)
+    public static String get(KeycloakSession session, String url, String accessToken)
         throws IOException
     {
-        String authString = "Bearer " + accessToken;
-        HttpURLConnection con = (HttpURLConnection)url.openConnection();
-        con.setRequestMethod("GET");
-        con.setRequestProperty("Authorization", authString);
-        con.setRequestProperty("Content-Type", "application/json");
-        con.setConnectTimeout(30 * 1000);
-        con.setReadTimeout(30 * 1000);
-        con.setInstanceFollowRedirects(false);
-
-        if(isConnected(con)){
-            BufferedReader in = new BufferedReader(
-                new InputStreamReader(con.getInputStream()));
-            String inputLine;
-            StringBuilder builder = new StringBuilder();
-            while ((inputLine = in.readLine()) != null) {
-                builder.append(inputLine);
+        try (SimpleHttpResponse response = SimpleHttp.create(session)
+            .doGet(url)
+            .auth(accessToken)
+            .header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON)
+            .asResponse()) {
+            int httpCode = response.getStatus();
+            if (httpCode >= 400) {
+                logger.errorf("Connection failed: %s - response code: %s with message %s", url, httpCode, response.asString());
+                return null;
             }
-            in.close();
-            con.disconnect();
-
-            return builder.toString();
-        } else {
-            return null;
+            logger.infof("Connection established: %s - response code: %s", url, httpCode);
+            return response.asString();
         }
-    }
-
-    private static boolean isConnected(HttpURLConnection con)
-        throws IOException
-    {
-        int httpCode = con.getResponseCode();
-        boolean connected = true;
-        if(httpCode >= HttpURLConnection.HTTP_BAD_REQUEST) {
-            connected = false;
-            StringBuilder builder = new StringBuilder();
-            try{
-                BufferedReader in = new BufferedReader(new InputStreamReader(con.getErrorStream()));
-                String line;
-                while ((line = in.readLine()) != null) {
-                    builder.append(line);
-                }
-                in.close();
-            } catch (IOException e){
-                //do nothing
-            }
-            logger.errorf("Connection failed: %s - response code: %s with message %s", con.getURL().toString(), httpCode, builder.toString());
-        } else {
-            logger.infof("Connection established: %s - response code: %s", con.getURL().toString(), httpCode);
-        }
-        return connected;
     }
 
 }
