@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented here.
 
+## Version [7.1.3]
+
+Changed: user-info-requester (schulconnex api call) can make use of configured certificates
+
 ## Version [7.1.2]
 
 Fixed: Downgrade amqp-client to 5.26.0, so 3rd-party-libs no longer bundles Netty 4.2 next to Keycloak's own Netty (caused a direct buffer memory leak)

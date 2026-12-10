@@ -17,7 +17,6 @@ import org.keycloak.utils.StringUtil;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -85,7 +84,7 @@ public class UserInfoRequesterMapper extends UserAttributeMapper
     public void preprocessFederatedIdentity(KeycloakSession session, RealmModel realm, IdentityProviderMapperModel mapperModel,
                                             BrokeredIdentityContext context)
     {
-        String userInfo = getUserInfo(mapperModel, context);
+        String userInfo = getUserInfo(session, mapperModel, context);
         if (userInfo != null) {
             sanisMapping.addAttributesToResource(context, userInfo);
         }
@@ -95,7 +94,7 @@ public class UserInfoRequesterMapper extends UserAttributeMapper
     public void updateBrokeredUser(KeycloakSession session, RealmModel realm, UserModel user, IdentityProviderMapperModel mapperModel,
                                    BrokeredIdentityContext context)
     {
-        String userInfo = getUserInfo(mapperModel, context);
+        String userInfo = getUserInfo(session, mapperModel, context);
         if (userInfo != null) {
             sanisMapping.addAttributesToResource(user, userInfo);
         }
@@ -104,22 +103,22 @@ public class UserInfoRequesterMapper extends UserAttributeMapper
     /**
      * Get detailed user information from SANIS REST-API for the current authenticated user.
      */
-    private String getUserInfo(IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context)
+    private String getUserInfo(KeycloakSession session, IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context)
     {
         String endpointUrl = mapperModel.getConfig().get(REST_API_URL_NAME);
         String userInfo = null;
         if (StringUtil.isNotBlank(endpointUrl)) {
             try {
-                URL url = new URI(endpointUrl).toURL();
+                new URI(endpointUrl).toURL(); // validate URL
                 String accessToken = getAccessToken(context);
                 if (accessToken != null) {
-                    userInfo = RestClient.get(url, accessToken);
+                    userInfo = RestClient.get(session, endpointUrl, accessToken);
                     logger.infof("Read user info: %s", userInfo);
                 }
                 else {
                     logger.errorf("Access Token is null inside BrokeredIdentityContext for IdP %s", context.getIdpConfig().getAlias());
                 }
-            } catch (URISyntaxException e) {
+            } catch (URISyntaxException | IllegalArgumentException e) {
                 logger.errorf("%s - Malformed URL: %s", REST_API_URL_LABEL, endpointUrl);
             } catch (IOException e) {
                 logger.errorf(e, "Error while calling rest endpoint %s", endpointUrl);
