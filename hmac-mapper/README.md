@@ -186,3 +186,41 @@ Example:
 ### Authorization
 
 The request has to be protected with Bearer authorization and the user needs to have the attribute `hmac-clientId` containing the ID of the client(s) he can access.
+
+## Read salt and sector identifier of a client's mapper
+
+    GET /admin/realms/{management-realm}/hmac/config/{clientId}
+
+Returns the configured *Sector Identifier URI* and *Salt* of the client's
+'HMAC Pairwise subject with static sectorIdentifier' mapper (must be configured exactly once).
+The client is looked up in the configured `verifier-realm`.
+
+Example response:
+
+```json
+{
+    "clientId": "bayerncloud",
+    "sectorIdentifier": "https://bayerncloud.de/sector_identifiers.json",
+    "salt": "P5ZD+fqPLDTW"
+}
+```
+
+### Authorization
+
+The request must carry a Bearer token issued by the `management-realm`, and the user must have the realm role
+configured via `config-reader-role` (default `hmac-config-reader`) in the `management-realm`.
+
+| Status | Reason                                                     |
+|--------|------------------------------------------------------------|
+| 401    | No or invalid token (or token not from management realm)   |
+| 403    | User lacks the configured role                             |
+| 404    | Client does not exist in the verifier realm                |
+| 400    | Client has none or more than one HMAC sub mapper           |
+
+### Configuration
+
+```
+KC_SPI_ADMIN_REALM_RESTAPI_EXTENSION_HMAC_VERIFIER_REALM=vidis
+KC_SPI_ADMIN_REALM_RESTAPI_EXTENSION_HMAC_MANAGEMENT_REALM=<realm of the calling users>
+KC_SPI_ADMIN_REALM_RESTAPI_EXTENSION_HMAC_CONFIG_READER_ROLE=hmac-config-reader   # optional
+```
