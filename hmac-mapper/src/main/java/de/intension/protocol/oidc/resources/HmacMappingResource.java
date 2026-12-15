@@ -10,6 +10,9 @@ import org.keycloak.models.ClientModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.ProtocolMapperModel;
 import org.keycloak.models.RealmModel;
+import org.keycloak.models.RoleModel;
+import org.keycloak.models.UserModel;
+import org.keycloak.protocol.oidc.mappers.PairwiseSubMapperHelper;
 import org.keycloak.services.managers.AppAuthManager;
 import org.keycloak.services.resources.admin.AdminEventBuilder;
 import org.keycloak.services.resources.admin.ext.AdminRealmResourceProvider;
@@ -23,16 +26,18 @@ public class HmacMappingResource
 
     private final String                verifierRealm;
     private final String                managementRealm;
+    private final String                configReaderRole;
 
     private static final String   ATTRIBUTE_NAME = "hmac-clientId";
 
     private final Logger          logger         = Logger.getLogger(this.getClass());
 
-    public HmacMappingResource(KeycloakSession session, String verifierRealm, String managementRealm)
+    public HmacMappingResource(KeycloakSession session, String verifierRealm, String managementRealm, String configReaderRole)
     {
         this.session = session;
         this.verifierRealm = verifierRealm;
         this.managementRealm = managementRealm;
+        this.configReaderRole = configReaderRole;
     }
 
     @Override
@@ -68,6 +73,61 @@ public class HmacMappingResource
     }
 
     /**
+     * Get salt and sector identifier of the "HMAC Pairwise subject with static sectorIdentifier" mapper
+     * configured for the given client in the verifier realm.
+     * <p>
+     * The bearer token must be issued by the management realm and the user must have the realm role
+     * configured via {@code config-reader-role} (default {@value HmacMappingResourceFactory#DEFAULT_CONFIG_READER_ROLE})
+     * in the management realm.
+     */
+    @GET
+    @Path("config/{clientId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public HmacMapperConfigResponse getMapperConfig(@PathParam("clientId") final String clientId)
+    {
+        var user = authenticate();
+        RealmModel managementRealmModel = session.realms().getRealmByName(this.managementRealm);
+        RoleModel role = managementRealmModel.getRole(this.configReaderRole);
+        if (role == null || !user.hasRole(role)) {
+            logger.warnf("User '%s' without role '%s' requested HMAC mapper config for client '%s'", user.getUsername(), configReaderRole, clientId);
+            throw new ForbiddenException();
+        }
+        var client = getVerifierClient(user, clientId);
+        var hmacMapper = getHmacMapper(client);
+        logger.infof("User '%s' read HMAC mapper config for client '%s'", user.getUsername(), clientId);
+        return new HmacMapperConfigResponse(client.getClientId(),
+                PairwiseSubMapperHelper.getSectorIdentifierUri(hmacMapper),
+                PairwiseSubMapperHelper.getSalt(hmacMapper));
+    }
+
+    /**
+     * Authenticate the bearer token against the management realm.
+     *
+     * @return the authenticated user
+     */
+    private UserModel authenticate()
+    {
+        RealmModel managementRealmModel = this.session.realms().getRealmByName(this.managementRealm);
+        var authenticate = new AppAuthManager.BearerTokenAuthenticator(session).setRealm(managementRealmModel).authenticate();
+        if (authenticate == null) {
+            logger.warn("Unauthorized request to resource");
+            throw new ClientErrorException(Response.Status.UNAUTHORIZED);
+        }
+        return authenticate.getSession().getUser();
+    }
+
+    private ClientModel getVerifierClient(UserModel user, String clientId)
+    {
+        var realm = session.realms().getRealmByName(this.verifierRealm);
+        var client = realm.getClientByClientId(clientId);
+        if (client == null) {
+            logger.warnf("Request from user '%s' for unknown client '%s'", user.getUsername(), clientId);
+            throw new NotFoundException("Client '" + clientId + "' does not exist");
+        }
+        return client;
+    }
+
+    /**
      * Check whether requesting user has access to request for this client.
      * User needs to have attribute "hmac-clientId" matching the client ID.
      *
@@ -75,19 +135,8 @@ public class HmacMappingResource
      */
     private ClientModel checkAccess(String clientId)
     {
-        RealmModel managementRealm = this.session.realms().getRealmByName(this.managementRealm);
-        var authenticate = new AppAuthManager.BearerTokenAuthenticator(session).setRealm(managementRealm).authenticate();
-        if (authenticate == null) {
-            logger.warn("Unauthorized request to resource");
-            throw new ClientErrorException(Response.Status.UNAUTHORIZED);
-        }
-        var user = authenticate.getSession().getUser();
-        var realm = session.realms().getRealmByName(this.verifierRealm);
-        var client = realm.getClientByClientId(clientId);
-        if (client == null) {
-            logger.warnf("Request from user '%s' for unknown client '%s'", user.getUsername(), clientId);
-            throw new NotFoundException("Client '" + clientId + "' does not exist");
-        }
+        var user = authenticate();
+        var client = getVerifierClient(user, clientId);
         var clientIds = user.getAttributeStream(ATTRIBUTE_NAME).toList();
         if (!clientIds.contains(client.getClientId())) {
             logger.warnf("Request from user '%s' for forbidden client '%s'", user.getUsername(), clientId);

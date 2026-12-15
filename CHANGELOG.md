@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented here.
 
+## Version [7.2.0]
+
+Added: Webservice to request sector identifier and salt for a given client id
+
 ## Version [7.1.3]
 
 Changed: user-info-requester (schulconnex api call) can make use of configured certificates
