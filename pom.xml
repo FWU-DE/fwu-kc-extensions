@@ -33,8 +33,11 @@
   </modules>
 
   <properties>
-    <revision>7.2.0</revision>
-    <keycloak.version>26.6.4</keycloak.version>
+    <revision>7.2.1</revision>
+    <keycloak.version>26.6.10</keycloak.version>
+    <!-- Keycloak image used by integration tests (tag = keycloak.version). Override with -Dkeycloak.image=... to test
+    against a custom Keycloak build, e.g. when the version is not (yet) published on quay.io. -->
+    <keycloak.image>quay.io/keycloak/keycloak</keycloak.image>
     <keycloak.admin.client.version>26.0.12</keycloak.admin.client.version>
     <java.version>21</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
@@ -291,7 +294,7 @@
       <dependency>
         <groupId>com.google.guava</groupId>
         <artifactId>guava</artifactId>
-        <version>33.5.0-jre</version>
+        <version>33.7.2-jre</version>
       </dependency>
       <dependency>
         <groupId>de.intension</groupId>
@@ -376,6 +379,7 @@
           <systemProperties>
             <org.jboss.logging.provider>log4j2</org.jboss.logging.provider>
             <keycloak.version>${keycloak.version}</keycloak.version>
+            <keycloak.image>${keycloak.image}</keycloak.image>
           </systemProperties>
         </configuration>
       </plugin>
@@ -387,6 +391,7 @@
           <systemPropertyVariables>
             <org.jboss.logging.provider>log4j2</org.jboss.logging.provider>
             <keycloak.version>${keycloak.version}</keycloak.version>
+            <keycloak.image>${keycloak.image}</keycloak.image>
           </systemPropertyVariables>
           <statelessTestsetReporter
               implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
