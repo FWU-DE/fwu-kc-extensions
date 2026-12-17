@@ -1,5 +1,6 @@
-ARG keycloak_version=26.6.4
-FROM quay.io/keycloak/keycloak:${keycloak_version} AS builder
+ARG keycloak_image=quay.io/keycloak/keycloak
+ARG keycloak_version=26.6.10
+FROM ${keycloak_image}:${keycloak_version} AS builder
 
 # Enable health and metrics support
 ENV KC_HEALTH_ENABLED=true
@@ -12,7 +13,7 @@ WORKDIR /opt/keycloak
 
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM quay.io/keycloak/keycloak:${keycloak_version}
+FROM ${keycloak_image}:${keycloak_version}
 
 USER keycloak
 

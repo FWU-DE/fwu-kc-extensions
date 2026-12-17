@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented here.
 
+## Version [7.2.1]
+
+- Changed: Upgrade to Keycloak version 26.6.10
+- Changed: Upgrade Guava to 33.7.2-jre (aligned with Keycloak 26.6.10)
+- Changed: Keycloak image for integration tests is configurable via `-Dkeycloak.image=...` (tag = `keycloak.version`)
+
 ## Version [7.2.0]
 
 Added: Webservice to request sector identifier and salt for a given client id

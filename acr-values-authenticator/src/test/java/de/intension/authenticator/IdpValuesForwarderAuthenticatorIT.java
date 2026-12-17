@@ -27,12 +27,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 @Testcontainers
 class IdpValuesForwarderAuthenticatorIT {
     private static final String KEYCLOAK_VERSION = System.getProperty("keycloak.version", "latest");
+    private static final String KEYCLOAK_IMAGE = System.getProperty("keycloak.image", "quay.io/keycloak/keycloak");
     private static final Network network = Network.newNetwork();
     private static final String IMPORT_PATH = "/opt/keycloak/data/import/";
     private static final Capabilities capabilities = new FirefoxOptions();
 
     @Container
-    private static final KeycloakContainer keycloak = new KeycloakContainer(String.format("quay.io/keycloak/keycloak:%s", KEYCLOAK_VERSION))
+    private static final KeycloakContainer keycloak = new KeycloakContainer(String.format("%s:%s", KEYCLOAK_IMAGE, KEYCLOAK_VERSION))
             .withProviderClassesFrom("target/classes")
             .withContextPath("/auth")
             .withNetwork(network)

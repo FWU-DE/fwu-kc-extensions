@@ -7,7 +7,7 @@ import com.microsoft.playwright.Playwright;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
-import dasniko.testcontainers.keycloak.KeycloakContainer;
+import de.intension.keycloak.IntensionKeycloakContainer;
 import org.junit.jupiter.api.*;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -31,7 +31,7 @@ class WhitelistAuthenticatorIT {
     private int stubPort;
 
     @Container
-    private KeycloakContainer keycloak;
+    private IntensionKeycloakContainer keycloak;
 
     private Playwright playwright;
     private Browser browser;
@@ -57,7 +57,7 @@ class WhitelistAuthenticatorIT {
         stub.start();
 
         // Start Keycloak with our provider and import realm
-        keycloak = new KeycloakContainer("quay.io/keycloak/keycloak:26.6.4")
+        keycloak = new IntensionKeycloakContainer()
                 .withProviderClassesFrom("target/classes")
                 .withContextPath("/auth")
                 .withRealmImportFiles("whitelist_whitelist_realm.json")
