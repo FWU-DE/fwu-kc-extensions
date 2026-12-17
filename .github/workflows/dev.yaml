@@ -8,8 +8,8 @@ on:
 env:
   # Keycloak image for integration tests, tag = keycloak.version from pom.xml
   KEYCLOAK_IMAGE: docker.intension.dev/keycloak-as-a-service/intension-keycloak/keycloak-lts
-  NEXUS_MAVEN_USERNAME: ${{ secrets.NEXUS_USERNAME }}
-  NEXUS_MAVEN_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+  NEXUS_MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+  NEXUS_MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
 
 jobs:
   build:
