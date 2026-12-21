@@ -9,8 +9,12 @@ import lombok.Setter;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * @deprecated since 7.3.0, use {@link BMILoginEvent} instead
+ */
 @Getter
 @Setter
+@Deprecated(since = "7.3.0", forRemoval = true)
 public class DetailedLoginEvent
         implements LoginEvent {
 

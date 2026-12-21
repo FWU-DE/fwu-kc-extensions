@@ -17,8 +17,9 @@ import java.util.List;
 /**
  * Provider for the user login event in Keycloak
  *
- * @author kdeshpande
+ * @deprecated Use {@link BMILoginEventListenerProvider} instead
  */
+@Deprecated(since = "7.3.0", forRemoval = true)
 public class LoginEventListenerProvider
     implements EventListenerProvider
 {

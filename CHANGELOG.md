@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented here.
 
+## Version [7.3.0]
+
+- Changed: Deprecated login event listener for legacy rabbitmq
+
 ## Version [7.2.1]
 
 - Changed: Upgrade to Keycloak version 26.6.10
