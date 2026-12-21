@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented here.
 
-## Version [7.2.2]
+## Version [7.3.0]
 
 - Changed: Deprecated login event listener for legacy rabbitmq
 

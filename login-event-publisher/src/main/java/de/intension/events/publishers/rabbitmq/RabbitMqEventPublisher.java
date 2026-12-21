@@ -22,7 +22,7 @@ public class RabbitMqEventPublisher implements EventPublisher {
     /**
      * @deprecated No longer used, routing key for BMI is null
      */
-    @Deprecated(since = "7.2.2", forRemoval = true)
+    @Deprecated(since = "7.3.0", forRemoval = true)
     // Returns routing key in the format KC.EVENT.EVENT_TYPE
     public static String calculateRoutingKey(LoginEvent event) {
         return event instanceof DetailedLoginEvent ? ROUTING_KEY_PREFIX + ((DetailedLoginEvent) event).getType() : null;

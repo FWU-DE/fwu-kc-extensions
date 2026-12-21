@@ -33,7 +33,7 @@
   </modules>
 
   <properties>
-    <revision>7.2.2</revision>
+    <revision>7.3.0</revision>
     <keycloak.version>26.6.10</keycloak.version>
     <!-- Keycloak image used by integration tests (tag = keycloak.version). Override with -Dkeycloak.image=... to test
     against a custom Keycloak build, e.g. when the version is not (yet) published on quay.io. -->

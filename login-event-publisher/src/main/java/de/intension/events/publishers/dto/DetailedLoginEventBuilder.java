@@ -5,7 +5,7 @@ import org.keycloak.events.Event;
 import java.util.Date;
 import java.util.List;
 
-@Deprecated(since = "7.2.2", forRemoval = true)
+@Deprecated(since = "7.3.0", forRemoval = true)
 public final class DetailedLoginEventBuilder {
 
     private String type;

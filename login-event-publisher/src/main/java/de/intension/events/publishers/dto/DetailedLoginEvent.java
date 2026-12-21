@@ -10,11 +10,11 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * @deprecated since 7.2.2, use {@link BMILoginEvent} instead
+ * @deprecated since 7.3.0, use {@link BMILoginEvent} instead
  */
 @Getter
 @Setter
-@Deprecated(since = "7.2.2", forRemoval = true)
+@Deprecated(since = "7.3.0", forRemoval = true)
 public class DetailedLoginEvent
         implements LoginEvent {
 

@@ -19,7 +19,7 @@ import java.util.List;
  *
  * @deprecated Use {@link BMILoginEventListenerProvider} instead
  */
-@Deprecated(since = "7.2.2", forRemoval = true)
+@Deprecated(since = "7.3.0", forRemoval = true)
 public class LoginEventListenerProvider
     implements EventListenerProvider
 {

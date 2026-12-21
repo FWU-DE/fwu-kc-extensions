@@ -15,7 +15,7 @@ import de.intension.events.publishers.rabbitmq.RabbitMqEventPublisher;
  *
  * @deprecated use {@link BMILoginEventListenerProviderFactory} instead
  */
-@Deprecated(since = "7.2.2", forRemoval = true)
+@Deprecated(since = "7.3.0", forRemoval = true)
 public class LoginEventListenerProviderFactory
     implements EventListenerProviderFactory
 {
